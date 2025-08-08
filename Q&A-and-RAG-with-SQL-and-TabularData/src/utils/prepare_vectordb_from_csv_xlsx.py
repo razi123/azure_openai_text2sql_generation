@@ -37,22 +37,29 @@ class PrepareVectorDBFromTabularData:
         self._inject_data_into_chromadb()
         self._validate_db()
 
+
     def _inject_data_into_chromadb(self):
         """
         Inject the prepared data into ChromaDB.
-        
-        Raises an error if the collection_name already exists in ChromaDB.
-        The method prints a confirmation message upon successful data injection.
+        Handles both new collections and existing ones.
         """
-        collection = self.APPCFG.chroma_client.create_collection(name=self.APPCFG.collection_name)
+        try:
+            # Try to get existing collection first
+            collection = self.APPCFG.chroma_client.get_collection(name=self.APPCFG.collection_name)
+            print(f"Using existing collection: {self.APPCFG.collection_name}")
+        except ValueError:
+            # Create new collection if it doesn't exist
+            collection = self.APPCFG.chroma_client.create_collection(name=self.APPCFG.collection_name)
+            print(f"Created new collection: {self.APPCFG.collection_name}")
+        
+        # Add data to collection
         collection.add(
             documents=self.docs,
             metadatas=self.metadatas,
             embeddings=self.embeddings,
             ids=self.ids
         )
-        print("==============================")
-        print("Data is stored in ChromaDB.")
+        print("Data successfully added to ChromaDB collection.")
     
     def _load_dataframe(self, file_directory: str):
         """

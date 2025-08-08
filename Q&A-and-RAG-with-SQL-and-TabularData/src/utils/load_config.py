@@ -5,7 +5,8 @@ import yaml
 from pyprojroot import here
 import shutil
 from openai import AzureOpenAI
-from langchain.chat_models import AzureChatOpenAI
+# from langchain.chat_models import AzureChatOpenAI
+from langchain_openai import AzureChatOpenAI
 import chromadb
 
 print("Environment variables are loaded:", load_dotenv())
@@ -52,11 +53,21 @@ class LoadConfig:
             api_version=os.getenv("OPENAI_API_VERSION"),
             azure_endpoint=azure_openai_endpoint
         )
+            # For LangChain AzureChatOpenAI
         self.langchain_llm = AzureChatOpenAI(
-            openai_api_version=os.getenv("OPENAI_API_VERSION"),
-            azure_deployment=self.model_name,
-            model_name=self.model_name,
-            temperature=self.temperature)
+            azure_endpoint=azure_openai_endpoint,  # Required
+            api_key=azure_openai_api_key,         # Required
+            api_version=os.getenv("OPENAI_API_VERSION"),  # Required
+            model=self.model_name,                # Required - deployment name
+            temperature=self.temperature,
+            openai_api_version=os.getenv("OPENAI_API_VERSION")  # Backwards compatibility
+        )
+        
+        # self.langchain_llm = AzureChatOpenAI(
+        #     openai_api_version=os.getenv("OPENAI_API_VERSION"),
+        #     azure_deployment=self.model_name,
+        #     model_name=self.model_name,
+        #     temperature=self.temperature)
 
     def load_chroma_client(self):
         self.chroma_client = chromadb.PersistentClient(
